@@ -10,30 +10,41 @@ final class SubnetToolsTests: XCTestCase {
 
     // MARK: - IP in Subnet Tests
 
-    func testSubnetTools_isIPInSubnet_true() {
-        let result = SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 1, 100), network: IPv4Address(192, 168, 1, 0), prefixLength: 24)
+    func testSubnetTools_isIPInSubnet_true() throws {
+        let result = try SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 1, 100), network: IPv4Address(192, 168, 1, 0), prefixLength: 24)
         XCTAssertTrue(result)
     }
     
-    func testSubnetTools_isIPInSubnet_false() {
-        let result = SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 2, 100), network: IPv4Address(192, 168, 1, 0), prefixLength: 24)
+    func testSubnetTools_isIPInSubnet_false() throws {
+        let result = try SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 2, 100), network: IPv4Address(192, 168, 1, 0), prefixLength: 24)
         XCTAssertFalse(result)
     }
     
-    func testSubnetTools_isIPInSubnet_edges() {
+    func testSubnetTools_isIPInSubnet_edges() throws {
         // First address
-        XCTAssertTrue(SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 1, 0), network: IPv4Address(192, 168, 1, 0), prefixLength: 24))
+        XCTAssertTrue(try SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 1, 0), network: IPv4Address(192, 168, 1, 0), prefixLength: 24))
         
         // Last address
-        XCTAssertTrue(SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 1, 255), network: IPv4Address(192, 168, 1, 0), prefixLength: 24))
+        XCTAssertTrue(try SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 1, 255), network: IPv4Address(192, 168, 1, 0), prefixLength: 24))
         
         // /32
-        XCTAssertTrue(SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 1, 1), network: IPv4Address(192, 168, 1, 1), prefixLength: 32))
-        XCTAssertFalse(SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 1, 2), network: IPv4Address(192, 168, 1, 1), prefixLength: 32))
+        XCTAssertTrue(try SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 1, 1), network: IPv4Address(192, 168, 1, 1), prefixLength: 32))
+        XCTAssertFalse(try SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 1, 2), network: IPv4Address(192, 168, 1, 1), prefixLength: 32))
         
         // /0
-        XCTAssertTrue(SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 1, 1), network: IPv4Address(0, 0, 0, 0), prefixLength: 0))
-        XCTAssertTrue(SubnetTools.isIPInSubnet(ip: IPv4Address(255, 255, 255, 255), network: IPv4Address(0, 0, 0, 0), prefixLength: 0))
+        XCTAssertTrue(try SubnetTools.isIPInSubnet(ip: IPv4Address(192, 168, 1, 1), network: IPv4Address(0, 0, 0, 0), prefixLength: 0))
+        XCTAssertTrue(try SubnetTools.isIPInSubnet(ip: IPv4Address(255, 255, 255, 255), network: IPv4Address(0, 0, 0, 0), prefixLength: 0))
+    }
+    
+    func testSubnetTools_isIPInSubnet_invalidPrefix() {
+        for prefix in [-1, 33, 40] {
+            XCTAssertThrowsError(try SubnetTools.isIPInSubnet(ip: IPv4Address(1, 2, 3, 4), network: IPv4Address(1, 2, 3, 0), prefixLength: prefix)) { error in
+                guard case .invalidCIDRPrefix = error as? NetworkError else {
+                    XCTFail("Expected invalidCIDRPrefix for /\(prefix), got \(error)")
+                    return
+                }
+            }
+        }
     }
 
     // MARK: - Mask and CIDR Conversions

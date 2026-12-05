@@ -44,9 +44,9 @@ class SubnettingViewModel: ObservableObject {
                 results = try SubnettingCalculator.divideEqually(network: ip, prefixLength: prefix, numberOfSubnets: num)
             } else {
                 var reqs: [(name: String, hosts: Int)] = []
-                for r in vlsmRequirements {
+                for (index, r) in vlsmRequirements.enumerated() {
                     if let h = Int(r.hosts) {
-                        let name = r.name.isEmpty ? "Subnet \(r.id)" : r.name
+                        let name = r.name.isEmpty ? "Subnet \(index + 1)" : r.name
                         reqs.append((name: name, hosts: h))
                     }
                 }

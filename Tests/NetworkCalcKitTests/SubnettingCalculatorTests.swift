@@ -42,6 +42,29 @@ final class SubnettingCalculatorTests: XCTestCase {
         XCTAssertEqual(subnets[2].networkAddress.description, "192.168.1.128")
     }
     
+    func testSubnetting_divideEqually_normalizesHostAddress() throws {
+        // A host address in the last block must not push subnets outside the parent /24.
+        let subnets = try SubnettingCalculator.divideEqually(network: IPv4Address(192, 168, 1, 200), prefixLength: 24, numberOfSubnets: 4)
+        
+        XCTAssertEqual(subnets.map { $0.networkAddress.description }, [
+            "192.168.1.0",
+            "192.168.1.64",
+            "192.168.1.128",
+            "192.168.1.192"
+        ])
+    }
+    
+    func testSubnetting_divideEqually_invalidPrefix() {
+        for prefix in [-1, 33] {
+            XCTAssertThrowsError(try SubnettingCalculator.divideEqually(network: IPv4Address(192, 168, 1, 0), prefixLength: prefix, numberOfSubnets: 4)) { error in
+                guard case .invalidCIDRPrefix = error as? NetworkError else {
+                    XCTFail("Expected invalidCIDRPrefix for /\(prefix), got \(error)")
+                    return
+                }
+            }
+        }
+    }
+    
     func testSubnetting_divideEqually_slash32() throws {
         let subnets = try SubnettingCalculator.divideEqually(network: IPv4Address(192, 168, 1, 0), prefixLength: 24, numberOfSubnets: 256)
         
@@ -96,6 +119,43 @@ final class SubnettingCalculatorTests: XCTestCase {
         XCTAssertEqual(subnets[3].prefixLength, 30)
         XCTAssertEqual(subnets[3].networkAddress.description, "10.0.0.224")
         XCTAssertEqual(subnets[3].usableHosts, 2)
+    }
+    
+    func testSubnetting_divideVLSM_negativeHostsThrows() {
+        XCTAssertThrowsError(try SubnettingCalculator.divideVLSM(network: IPv4Address(10, 0, 0, 0), prefixLength: 24, requirements: [("LAN A", -5)])) { error in
+            guard case .invalidHostCount(let name, let hosts) = error as? NetworkError else {
+                XCTFail("Expected invalidHostCount, got \(error)")
+                return
+            }
+            XCTAssertEqual(name, "LAN A")
+            XCTAssertEqual(hosts, -5)
+        }
+    }
+    
+    func testSubnetting_divideVLSM_fullAddressSpaceDoesNotOverflow() throws {
+        // Two /1 blocks fill 0.0.0.0/0 exactly. The old UInt32 increment
+        // overflowed after the last block.
+        let subnets = try SubnettingCalculator.divideVLSM(
+            network: IPv4Address(0, 0, 0, 0),
+            prefixLength: 0,
+            requirements: [("A", 2_147_483_646), ("B", 2_147_483_646)]
+        )
+        
+        XCTAssertEqual(subnets.count, 2)
+        XCTAssertEqual(subnets[0].prefixLength, 1)
+        XCTAssertEqual(subnets[0].networkAddress.description, "0.0.0.0")
+        XCTAssertEqual(subnets[1].prefixLength, 1)
+        XCTAssertEqual(subnets[1].networkAddress.description, "128.0.0.0")
+    }
+    
+    func testSubnetting_divideVLSM_normalizesHostAddress() throws {
+        let subnets = try SubnettingCalculator.divideVLSM(
+            network: IPv4Address(10, 0, 0, 5),
+            prefixLength: 24,
+            requirements: [("LAN", 10)]
+        )
+        
+        XCTAssertEqual(subnets.first?.networkAddress.description, "10.0.0.0")
     }
     
     func testSubnetting_divideVLSM_overflow() {

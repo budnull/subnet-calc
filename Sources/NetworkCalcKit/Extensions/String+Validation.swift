@@ -4,16 +4,12 @@
 import Foundation
 
 extension String {
-    /// Trim whitespace and validate as IPv4 address string
+    /// Trim whitespace and validate as IPv4 address string.
+    /// Uses the same rules as `IPv4Address(string:)` so validation and parsing
+    /// can never disagree.
     public var isValidIPv4: Bool {
         let trimmed = self.trimmingCharacters(in: .whitespacesAndNewlines)
-        let parts = trimmed.split(separator: ".")
-        guard parts.count == 4 else { return false }
-        for part in parts {
-            guard let val = UInt8(part) else { return false }
-            if String(val) != part { return false }
-        }
-        return true
+        return (try? IPv4Address(string: trimmed)) != nil
     }
     
     /// Trim whitespace and validate as IPv6 address string  

@@ -40,6 +40,24 @@ final class IPv6AddressTests: XCTestCase {
         XCTAssertEqual(ip.groups, [0xff02, 0, 0, 0, 0, 0, 1, 2])
     }
     
+    func testIPv6_rejectsZeroLengthCompression() {
+        // "::" must compress at least one 16-bit zero group (RFC 4291).
+        let invalidStrings = [
+            "1:2:3:4:5:6:7::8",
+            "1:2:3:4:5:6::7:8",
+            "::1:2:3:4:5:6:7:8"
+        ]
+        
+        for string in invalidStrings {
+            XCTAssertThrowsError(try IPv6Address(string: string), "Expected \(string) to be rejected") { error in
+                guard case .invalidIPv6Address = error as? NetworkError else {
+                    XCTFail("Expected invalidIPv6Address error, got \(error)")
+                    return
+                }
+            }
+        }
+    }
+    
     func testIPv6_invalidParsing() {
         let invalidStrings = [
             "xyz",

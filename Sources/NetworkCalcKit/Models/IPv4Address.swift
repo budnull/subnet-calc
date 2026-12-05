@@ -24,14 +24,21 @@ public struct IPv4Address: Equatable, Hashable, Sendable, CustomStringConvertibl
     }
     
     public init(string: String) throws {
-        let parts = string.split(separator: ".")
+        // Keep empty components so malformed inputs like "1..2.3.4",
+        // ".1.2.3.4" and "1.2.3.4." are rejected instead of silently collapsed.
+        let parts = string.split(separator: ".", omittingEmptySubsequences: false)
         guard parts.count == 4 else {
             throw NetworkError.invalidIPv4Address(string)
         }
         
         var bytes: [UInt8] = []
         for part in parts {
-            guard let val = UInt8(part) else {
+            // Only ASCII digits, no empty octets, no leading zeros (canonical
+            // dotted-decimal notation), and each octet must fit in UInt8.
+            guard !part.isEmpty,
+                  part.allSatisfy({ $0.isASCII && $0.isNumber }),
+                  part.count == 1 || part.first != "0",
+                  let val = UInt8(part) else {
                 throw NetworkError.invalidIPv4Address(string)
             }
             bytes.append(val)

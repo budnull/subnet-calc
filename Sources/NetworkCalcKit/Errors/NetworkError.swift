@@ -14,6 +14,7 @@ public enum NetworkError: Error, LocalizedError, Equatable, Sendable {
     case insufficientAddressSpace(required: UInt64, available: UInt64)
     case invalidInput(String)
     case subnetsExceedSpace(requested: Int, maxPossible: Int)
+    case invalidHostCount(name: String, hosts: Int)
     case prefixLengthOutOfRange(Int)
     
     public var errorDescription: String? {
@@ -30,6 +31,7 @@ public enum NetworkError: Error, LocalizedError, Equatable, Sendable {
             case .insufficientAddressSpace(let req, let avail): return "Spazio indirizzi insufficiente. Richiesto: \(req), Disponibile: \(avail)."
             case .invalidInput(let input): return "Input non valido: \(input)"
             case .subnetsExceedSpace(let req, let max): return "Le sottoreti richieste (\(req)) superano il massimo possibile (\(max))."
+            case .invalidHostCount(let name, let hosts): return "Numero di host non valido per \"\(name)\": \(hosts). Deve essere maggiore di zero."
             case .prefixLengthOutOfRange(let prefix): return "Lunghezza del prefisso fuori intervallo: \(prefix)"
             }
         } else {
@@ -44,6 +46,7 @@ public enum NetworkError: Error, LocalizedError, Equatable, Sendable {
             case .insufficientAddressSpace(let req, let avail): return "Insufficient address space. Required: \(req), Available: \(avail)."
             case .invalidInput(let input): return "Invalid input: \(input)"
             case .subnetsExceedSpace(let req, let max): return "Requested subnets (\(req)) exceed maximum possible subnets (\(max)) for the given space."
+            case .invalidHostCount(let name, let hosts): return "Invalid host count for \"\(name)\": \(hosts). Must be greater than zero."
             case .prefixLengthOutOfRange(let prefix): return "Prefix length out of range: \(prefix)"
             }
         }

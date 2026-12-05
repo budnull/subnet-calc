@@ -48,6 +48,36 @@ final class IPv4AddressTests: XCTestCase {
         }
     }
     
+    func testIPv4_rejectsMalformedOctets() {
+        // Empty octets, leading zeros and non-ASCII digits must not be accepted.
+        let invalidStrings = [
+            "1..2.3.4",
+            ".1.2.3.4",
+            "1.2.3.4.",
+            "010.0.0.1",
+            "00.0.0.1",
+            "+1.2.3.4",
+            "1.2.3.4 "
+        ]
+        
+        for string in invalidStrings {
+            XCTAssertThrowsError(try IPv4Address(string: string), "Expected \(string.debugDescription) to be rejected") { error in
+                guard case .invalidIPv4Address = error as? NetworkError else {
+                    XCTFail("Expected invalidIPv4Address error, got \(error)")
+                    return
+                }
+            }
+        }
+    }
+    
+    func testIPv4_validationMatchesParser() {
+        let strings = ["192.168.1.1", "0.0.0.0", "255.255.255.255", "010.0.0.1", "1..2.3.4", "1.2.3.4.", "1.2.3"]
+        for string in strings {
+            let parsed = (try? IPv4Address(string: string)) != nil
+            XCTAssertEqual(string.isValidIPv4, parsed, "Validator and parser disagree on \(string.debugDescription)")
+        }
+    }
+    
     func testIPv4_initWithOctets() {
         let ip = IPv4Address(192, 168, 1, 1)
         XCTAssertEqual(ip.rawValue, 0xC0A80101)

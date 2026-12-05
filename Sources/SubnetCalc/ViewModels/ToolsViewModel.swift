@@ -39,7 +39,7 @@ class ToolsViewModel: ObservableObject {
             }
             let net = try IPv4Address(string: String(components[0]))
             
-            checkResult = SubnetTools.isIPInSubnet(ip: ip, network: net, prefixLength: prefix)
+            checkResult = try SubnetTools.isIPInSubnet(ip: ip, network: net, prefixLength: prefix)
         } catch {
             if let netErr = error as? NetworkError {
                 checkError = netErr.localizedDescription

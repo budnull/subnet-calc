@@ -35,7 +35,8 @@ public struct IPv6Address: Equatable, Hashable, Sendable, CustomStringConvertibl
             let rightSegs = parts[1].isEmpty ? [] : parts[1].components(separatedBy: ":")
             
             let missing = 8 - (leftSegs.count + rightSegs.count)
-            if missing < 0 { throw NetworkError.invalidIPv6Address(string) }
+            // "::" must stand for at least one 16-bit group of zeros (RFC 4291).
+            if missing <= 0 { throw NetworkError.invalidIPv6Address(string) }
             
             for seg in leftSegs {
                 guard let val = UInt16(seg, radix: 16) else { throw NetworkError.invalidIPv6Address(string) }

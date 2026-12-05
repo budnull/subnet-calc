@@ -4,7 +4,10 @@
 public struct SubnetTools: Sendable {
     
     /// Check if an IP belongs to a given subnet
-    public static func isIPInSubnet(ip: IPv4Address, network: IPv4Address, prefixLength: Int) -> Bool {
+    public static func isIPInSubnet(ip: IPv4Address, network: IPv4Address, prefixLength: Int) throws -> Bool {
+        guard (0...32).contains(prefixLength) else {
+            throw NetworkError.invalidCIDRPrefix(prefixLength)
+        }
         let mask = prefixLength == 0 ? 0 : (~UInt32(0) << (32 - prefixLength))
         return (ip.rawValue & mask) == (network.rawValue & mask)
     }
