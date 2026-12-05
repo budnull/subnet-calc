@@ -5,7 +5,7 @@
 ![macOS 13+](https://img.shields.io/badge/macOS-13.0%2B-blue?logo=apple)
 ![Swift 5.9](https://img.shields.io/badge/Swift-5.9%2B-orange?logo=swift)
 ![License MIT](https://img.shields.io/badge/License-MIT-green)
-![Tests Passing](https://img.shields.io/badge/Tests-62%2F62%20passed-brightgreen)
+![Tests Passing](https://img.shields.io/badge/Tests-72%2F72%20passed-brightgreen)
 
 ---
 
