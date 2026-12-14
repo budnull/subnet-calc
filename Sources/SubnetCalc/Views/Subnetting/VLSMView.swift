@@ -1,36 +1,70 @@
+// VLSMView.swift
 import SwiftUI
+import NetworkCalcKit
 
 struct VLSMView: View {
-    @ObservedObject var viewModel: SubnettingViewModel
+    @StateObject private var viewModel = VLSMViewModel()
     
     var body: some View {
-        VStack(alignment: .leading) {
-            Text("VLSM Requirements")
+        VStack(spacing: 16) {
+            Text("VLSM — Variable Length Subnet Mask")
                 .font(.headline)
+                .padding(.bottom, 8)
             
-            ForEach($viewModel.vlsmRequirements) { $req in
+            // Requirements list
+            List(viewModel.requirements) { req in
                 HStack {
-                    TextField("Subnet name", text: $req.name)
-                        .textFieldStyle(.roundedBorder)
-                    
-                    TextField("Host count", text: $req.hosts)
-                        .textFieldStyle(.roundedBorder)
-                    
-                    Button(action: { viewModel.removeRequirement(id: req.id) }) {
-                        Image(systemName: "trash")
+                    Text(req.name)
+                        .frame(width: 80, alignment: .leading)
+                    Text("\(req.hosts) hosts")
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Button(action: { viewModel.removeRequirement(at: req.id) }) {
+                        Image(systemName: "minus.circle.fill")
                             .foregroundColor(.red)
                     }
-                    .buttonStyle(.plain)
                 }
             }
+            .listStyle(.inset)
             
-            Button("Add Requirement") {
-                viewModel.addRequirement()
+            // Add requirement
+            HStack {
+                TextField("Name", text: $viewModel.newName)
+                    .textFieldStyle(.roundedBorder)
+                TextField("Hosts", text: $viewModel.newHosts)
+                    .textFieldStyle(.roundedBorder)
+                    .keyboardType(.numberPad)
+                Button(action: viewModel.addRequirement) {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title2)
+                }
             }
-            .padding(.top, 5)
+            .padding()
+            
+            // Calculate button
+            Button(action: { Task { await viewModel.calculate() } }) {
+                Label("Calculate Subnets", systemImage: "arrow.right.circle")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .padding()
+            
+            // Results
+            if !viewModel.results.isEmpty {
+                Section(header: Text("Results")) {
+                    ForEach(viewModel.results) { alloc in
+                        HStack {
+                            Text(alloc.name)
+                                .fontWeight(.bold)
+                            Spacer()
+                            Text(alloc.networkAddress)
+                            Text("/\(alloc.prefixLength)")
+                                .font(.caption)
+                        }
+                    }
+                }
+            }
         }
         .padding()
-        .background(Color(NSColor.controlBackgroundColor))
-        .cornerRadius(8)
     }
 }

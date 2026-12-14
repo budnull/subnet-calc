@@ -18,7 +18,7 @@ SWIFT_BIN=$(xcrun -find swift)
 $SWIFT_BIN build --product $APP_NAME --configuration debug --show-bin-path 2>&1 | tail -n 20
 
 # -------------------------------------------------
-# Step 2: Copy resources (Localizable.strings, SwiftPM bundle)
+# Step 2: Copy resources (Localizable.strings, SwiftPM bundle, Icons)
 # -------------------------------------------------
 echo "==> Copying resources..."
 # Copy Localizable files
@@ -32,6 +32,11 @@ done
 # Copy SwiftPM bundle (if any)
 if [ -d "$REPO/.swiftpm" ]; then
     cp -R "$REPO/.swiftpm" "$CONTENTS/Resources/"
+fi
+
+# Copy Icons (for Sidebar)
+if [ -d "$REPO/Sources/SubnetCalc/Views/Sidebar/" ]; then
+    cp -R "$REPO/Sources/SubnetCalc/Views/Sidebar/" "$CONTENTS/Resources/"
 fi
 
 # -------------------------------------------------

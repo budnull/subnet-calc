@@ -1,0 +1,37 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ main, feat/* ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Select Xcode
+      run: sudo xcode-select -switch /Applications/Xcode.app
+    - name: Build SubnetCalc
+      run: ./build_app.sh
+    - name: Test
+      run: swift test --verbose --filter "testIPv4" "testSubnetting" "testPing" "testVLSM"
+    - name: Test
+      run: swift test --verbose --filter "testIPv4" "testSubnetting" "testPing"
+    - name: Upload DMG
+      uses: actions/upload-artifact@v3
+      with:
+        name: SubnetCalc.dmg
+        path: "SubnetCalc 1.0.2.dmg"
+    - name: Create Release (on main)
+      if: github.ref == 'refs/heads/main'
+      run: |
+        gh release create v1.0.2 \
+          --title "SubnetCalc v1.0.2 — Faster scan, CSV export, CI" \
+          --notes "- Progress bar for ping sweep\n- CSV export with quoting\n- Copy IP to clipboard\n- Faster ping with timeout\n- Localized history entries\n- Simplified HelpView\n- Auto-unblock script included\n- CI/CD pipeline via GitHub Actions"
+          --repo $GITHUB_REPOSITORY
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
