@@ -1,12 +1,4 @@
 /* Navigazione */
-
-/* Sidebar */
-"sidebarSubnetting" = "Subnetting";
-"sidebarVLSM" = "VLSM";
-"sidebarSupernetting" = "Supernetting";
-"sidebarTools" = "Strumenti";
-"sidebarHelp" = "Aiuto";
-"sidebarSettings" = "Impostazioni";"
 "IPv4" = "IPv4";
 "IPv6" = "IPv6";
 "Subnetting" = "Subnetting";
@@ -16,14 +8,6 @@
 "Help" = "Guida";
 
 /* Etichette */
-
-/* Sidebar */
-"sidebarSubnetting" = "Subnetting";
-"sidebarVLSM" = "VLSM";
-"sidebarSupernetting" = "Supernetting";
-"sidebarTools" = "Strumenti";
-"sidebarHelp" = "Aiuto";
-"sidebarSettings" = "Impostazioni";"
 "Network Address" = "Indirizzo di rete";
 "Broadcast Address" = "Indirizzo di broadcast";
 "Subnet Mask" = "Maschera di sottorete";
@@ -60,14 +44,6 @@
 "Requested" = "Richiesti";
 
 /* Pulsanti */
-
-/* Sidebar */
-"sidebarSubnetting" = "Subnetting";
-"sidebarVLSM" = "VLSM";
-"sidebarSupernetting" = "Supernetting";
-"sidebarTools" = "Strumenti";
-"sidebarHelp" = "Aiuto";
-"sidebarSettings" = "Impostazioni";"
 "Calculate" = "Calcola";
 "Clear" = "Pulisci";
 "Copy" = "Copia";
@@ -83,14 +59,6 @@
 "Convert" = "Converti";
 
 /* Placeholder e Suggerimenti */
-
-/* Sidebar */
-"sidebarSubnetting" = "Subnetting";
-"sidebarVLSM" = "VLSM";
-"sidebarSupernetting" = "Supernetting";
-"sidebarTools" = "Strumenti";
-"sidebarHelp" = "Aiuto";
-"sidebarSettings" = "Impostazioni";"
 "e.g., 192.168.1.10/24" = "es. 192.168.1.10/24";
 "e.g., 2001:db8::1/48" = "es. 2001:db8::1/48";
 "e.g., 192.168.0.0/24" = "es. 192.168.0.0/24";
@@ -101,14 +69,6 @@
 "Enter at least two networks to calculate the summary route." = "Inserisci almeno due reti per calcolare la rotta aggregata.";
 
 /* Cronologia */
-
-/* Sidebar */
-"sidebarSubnetting" = "Subnetting";
-"sidebarVLSM" = "VLSM";
-"sidebarSupernetting" = "Supernetting";
-"sidebarTools" = "Strumenti";
-"sidebarHelp" = "Aiuto";
-"sidebarSettings" = "Impostazioni";"
 "No history yet" = "Nessuna cronologia";
 "Clear History" = "Cancella cronologia";
 "Are you sure?" = "Sei sicuro?";
@@ -120,14 +80,6 @@
 "Summary" = "Riepilogo";
 
 /* Strumenti */
-
-/* Sidebar */
-"sidebarSubnetting" = "Subnetting";
-"sidebarVLSM" = "VLSM";
-"sidebarSupernetting" = "Supernetting";
-"sidebarTools" = "Strumenti";
-"sidebarHelp" = "Aiuto";
-"sidebarSettings" = "Impostazioni";"
 "Check if IP is in subnet" = "Controlla se l'IP è nella sottorete";
 "IP Address" = "Indirizzo IP";
 "Subnet (CIDR)" = "Sottorete (CIDR)";
@@ -156,27 +108,11 @@
 "Timeout" = "Timeout";
 
 /* Risultati e Notifiche */
-
-/* Sidebar */
-"sidebarSubnetting" = "Subnetting";
-"sidebarVLSM" = "VLSM";
-"sidebarSupernetting" = "Supernetting";
-"sidebarTools" = "Strumenti";
-"sidebarHelp" = "Aiuto";
-"sidebarSettings" = "Impostazioni";"
 "Copied!" = "Copiato!";
 "No results" = "Nessun risultato";
 "Select an item" = "Seleziona un elemento";
 
 /* Errori */
-
-/* Sidebar */
-"sidebarSubnetting" = "Subnetting";
-"sidebarVLSM" = "VLSM";
-"sidebarSupernetting" = "Supernetting";
-"sidebarTools" = "Strumenti";
-"sidebarHelp" = "Aiuto";
-"sidebarSettings" = "Impostazioni";"
 "Invalid input" = "Input non valido";
 "Enter a valid IPv4 address with CIDR notation" = "Inserisci un indirizzo IPv4 valido con notazione CIDR";
 "Enter a valid IPv6 address with prefix length" = "Inserisci un indirizzo IPv6 valido con lunghezza del prefisso";

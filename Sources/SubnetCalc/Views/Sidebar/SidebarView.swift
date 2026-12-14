@@ -4,7 +4,7 @@ struct SidebarView: View {
     @Binding var selectedItem: NavigationItem?
     
     private var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.2"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.1"
         return "v\(version)"
     }
     
@@ -12,13 +12,7 @@ struct SidebarView: View {
         VStack(spacing: 0) {
             List(NavigationItem.allCases, id: \.self, selection: $selectedItem) { item in
                 NavigationLink(value: item) {
-                    HStack {
-                        Image(systemName: item.icon)
-                            .font(.title2)
-                            .foregroundColor(item.color)
-                        Text(item.localizedName)
-                            .font(.headline)
-                    }
+                    Label(item.localizedName, systemImage: item.icon)
                 }
                 .tag(item)
             }
