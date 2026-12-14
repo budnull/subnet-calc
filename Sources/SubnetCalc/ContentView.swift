@@ -4,7 +4,7 @@ struct ContentView: View {
     @State private var selectedItem: NavigationItem? = .ipv4
     
     private var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.1"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.2"
         return "v\(version)"
     }
     
