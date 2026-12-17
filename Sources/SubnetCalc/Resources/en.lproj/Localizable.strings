@@ -119,3 +119,32 @@
 "Invalid input" = "Invalid input";
 "Enter a valid IPv4 address with CIDR notation" = "Enter a valid IPv4 address with CIDR notation";
 "Enter a valid IPv6 address with prefix length" = "Enter a valid IPv6 address with prefix length";
+
+/* Network Info / IPv6 Tools / Overlap / VLSM Map */
+"Address Types" = "Address Types";
+"Reverse DNS" = "Reverse DNS";
+"IPv6 Tools" = "IPv6 Tools";
+"Generate an EUI-64 interface ID and link-local address from a MAC address." = "Generate an EUI-64 interface ID and link-local address from a MAC address.";
+"MAC Address (e.g., 00:1A:2B:3C:4D:5E)" = "MAC Address (e.g., 00:1A:2B:3C:4D:5E)";
+"Generate" = "Generate";
+"EUI-64 Interface ID" = "EUI-64 Interface ID";
+"Link-Local Address" = "Link-Local Address";
+"Subnet Overlap Detector" = "Subnet Overlap Detector";
+"Enter one CIDR network per line (e.g. 192.168.1.0/24) to detect overlaps, duplicates and adjacent ranges." = "Enter one CIDR network per line (e.g. 192.168.1.0/24) to detect overlaps, duplicates and adjacent ranges.";
+"Analyze Overlaps" = "Analyze Overlaps";
+"No overlapping or adjacent subnets" = "No overlapping or adjacent subnets";
+"Duplicate" = "Duplicate";
+"Contains" = "Contains";
+"Contained" = "Contained";
+"Overlap" = "Overlap";
+"Adjacent" = "Adjacent";
+"Disjoint" = "Disjoint";
+"Address Space Map" = "Address Space Map";
+"Used: %@" = "Used: %@";
+"Free: %@" = "Free: %@";
+"%@ total" = "%@ total";
+"Refresh" = "Refresh";
+"Loading network information..." = "Loading network information...";
+"No network interfaces found" = "No network interfaces found";
+"Make sure you have network interfaces available" = "Make sure you have network interfaces available";
+"Prefix" = "Prefix";

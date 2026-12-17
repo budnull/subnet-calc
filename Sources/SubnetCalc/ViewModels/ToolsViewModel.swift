@@ -26,6 +26,12 @@ class ToolsViewModel: ObservableObject {
     @Published var scanProgress: Double = 0.0
     @Published var pingError: String?
     
+    // Subnet Overlap Detector
+    @Published var overlapInput: String = ""
+    @Published var overlapResults: [SubnetOverlap] = []
+    @Published var overlapHasAnalyzed: Bool = false
+    @Published var overlapError: String?
+    
     private var scanTask: Task<Void, Never>?
     private let diagService = NetworkDiagnosticService.shared
     
@@ -219,6 +225,40 @@ class ToolsViewModel: ObservableObject {
         isScanning = false
     }
     
+    func analyzeOverlaps() {
+        overlapError = nil
+        overlapResults = []
+        overlapHasAnalyzed = false
+        do {
+            let lines = overlapInput
+                .split(whereSeparator: { $0 == "\n" || $0 == "," || $0 == ";" })
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+            
+            var networks: [(IPv4Address, Int)] = []
+            for line in lines {
+                let parts = line.split(separator: "/")
+                guard parts.count == 2, let prefix = Int(parts[1]) else {
+                    throw NetworkError.invalidInput("Invalid CIDR: \(line)")
+                }
+                let ip = try IPv4Address(string: String(parts[0]))
+                networks.append((ip, prefix))
+            }
+            guard !networks.isEmpty else {
+                throw NetworkError.invalidInput("Enter at least one CIDR network")
+            }
+            
+            overlapResults = try SubnetOverlapDetector.analyze(networks: networks)
+            overlapHasAnalyzed = true
+        } catch {
+            if let netErr = error as? NetworkError {
+                overlapError = netErr.localizedDescription
+            } else {
+                overlapError = error.localizedDescription
+            }
+        }
+    }
+    
     func clear() {
         checkIP = ""
         checkSubnet = ""
@@ -234,6 +274,11 @@ class ToolsViewModel: ObservableObject {
         dnsQuery = ""
         dnsResult = nil
         dnsError = nil
+        
+        overlapInput = ""
+        overlapResults = []
+        overlapHasAnalyzed = false
+        overlapError = nil
         
         cancelScan()
         pingTarget = ""
