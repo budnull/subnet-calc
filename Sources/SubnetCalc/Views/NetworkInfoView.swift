@@ -7,6 +7,16 @@ struct NetworkInfoView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                HStack {
+                    Text("Network Info")
+                        .font(.largeTitle)
+                        .fontWeight(.bold)
+                    Spacer()
+                    Button("Refresh") {
+                        networkService.refresh()
+                    }
+                }
+                
                 if networkService.isLoading {
                     ProgressView("Loading network information...")
                         .padding()
@@ -25,6 +35,7 @@ struct NetworkInfoView: View {
                             .multilineTextAlignment(.center)
                             .foregroundColor(.secondary)
                     }
+                    .frame(maxWidth: .infinity)
                     .padding()
                 } else {
                     ForEach(networkService.interfaces) { iface in
@@ -36,18 +47,14 @@ struct NetworkInfoView: View {
             }
             .padding()
         }
-        .navigationTitle("Network Info")
         .onAppear {
             networkService.refresh()
         }
     }
 }
 
-// Nested type from NetworkService for use in SwiftUI views
-typealias NetworkInterface = NetworkService.NetworkServiceViewModel.NetworkInterface
-
 struct NetworkInterfaceRow: View {
-    let iface: NetworkInterface
+    let iface: NetworkInterfaceInfo
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -95,7 +102,8 @@ struct NetworkInterfaceRow: View {
             Divider()
                 .padding(.vertical, 4)
         }
-        .background(Color(.secondary).opacity(0.1))
+        .padding()
+        .background(Color.secondary.opacity(0.1))
         .cornerRadius(8)
     }
 }

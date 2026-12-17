@@ -9,8 +9,8 @@ struct AddressClassificationView: View {
             Text("Address Classification")
                 .font(.headline)
             
-            ForEach(result.addressTypes, id: \.$id) {
-                Text($0.rawValue)
+            ForEach(result.addressTypes, id: \.self) { type in
+                Text(type.rawValue)
                     .font(.subheadline)
                     .padding(4)
                     .background(Color(.lightGray).opacity(0.2))
