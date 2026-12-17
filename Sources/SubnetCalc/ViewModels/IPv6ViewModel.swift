@@ -6,6 +6,12 @@ class IPv6ViewModel: ObservableObject {
     @Published var result: IPv6SubnetResult?
     @Published var errorMessage: String?
     
+    // IPv6 Tools (MAC → EUI-64 / link-local)
+    @Published var macInput: String = ""
+    @Published var eui64Result: String?
+    @Published var linkLocalResult: String?
+    @Published var macError: String?
+    
     func calculate() {
         errorMessage = nil
         do {
@@ -21,10 +27,33 @@ class IPv6ViewModel: ObservableObject {
         }
     }
     
+    func calculateFromMAC() {
+        macError = nil
+        eui64Result = nil
+        linkLocalResult = nil
+        do {
+            eui64Result = try IPv6Tools.eui64String(fromMAC: macInput)
+            linkLocalResult = try IPv6Tools.linkLocalAddress(fromMAC: macInput).compressedString
+        } catch {
+            if let netErr = error as? NetworkError {
+                macError = netErr.localizedDescription
+            } else {
+                macError = error.localizedDescription
+            }
+        }
+    }
+    
     func clear() {
         input = ""
         result = nil
         errorMessage = nil
+    }
+    
+    func clearMAC() {
+        macInput = ""
+        eui64Result = nil
+        linkLocalResult = nil
+        macError = nil
     }
     
     func resultAsText() -> String {

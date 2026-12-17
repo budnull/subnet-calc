@@ -7,6 +7,7 @@ enum NavigationItem: String, CaseIterable, Identifiable {
     case subnetting = "Subnetting"
     case supernetting = "Supernetting"
     case tools = "Tools"
+    case networkInfo = "Network Info"
     case history = "History"
     case help = "Help"
     
@@ -19,6 +20,7 @@ enum NavigationItem: String, CaseIterable, Identifiable {
         case .subnetting: return "rectangle.split.3x1"
         case .supernetting: return "arrow.triangle.merge"
         case .tools: return "wrench"
+        case .networkInfo: return "network"
         case .history: return "clock"
         case .help: return "questionmark.circle"
         }

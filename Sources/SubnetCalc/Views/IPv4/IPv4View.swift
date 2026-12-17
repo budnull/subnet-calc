@@ -50,6 +50,7 @@ struct IPv4View: View {
                         .padding()
                     }
                     
+                    AddressClassificationView(result: result)
                     BinaryRepresentationView(result: result)
                     
                     HStack {

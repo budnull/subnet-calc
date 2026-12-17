@@ -69,7 +69,73 @@ struct ToolsView: View {
                     .padding(8)
                 }
                 
-                // Section 3: DNS & Reverse DNS Lookup
+                // Section 3: Subnet Overlap Detector
+                GroupBox("Subnet Overlap Detector") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Enter one CIDR network per line (e.g. 192.168.1.0/24) to detect overlaps, duplicates and adjacent ranges.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        
+                        TextEditor(text: $viewModel.overlapInput)
+                            .font(.system(.body, design: .monospaced))
+                            .frame(height: 80)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 4)
+                                    .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
+                            )
+                        
+                        HStack {
+                            Button("Analyze Overlaps") { viewModel.analyzeOverlaps() }
+                                .disabled(viewModel.overlapInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            Spacer()
+                        }
+                        
+                        if let error = viewModel.overlapError {
+                            ErrorBanner(message: error)
+                        }
+                        
+                        if viewModel.overlapHasAnalyzed {
+                            if viewModel.overlapResults.isEmpty {
+                                HStack {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundColor(.green)
+                                    Text("No overlapping or adjacent subnets")
+                                        .font(.subheadline)
+                                        .fontWeight(.medium)
+                                }
+                                .padding(.top, 4)
+                            } else {
+                                VStack(spacing: 0) {
+                                    ForEach(viewModel.overlapResults) { item in
+                                        HStack(spacing: 8) {
+                                            Image(systemName: item.isConflict ? "exclamationmark.triangle.fill" : "arrow.left.arrow.right")
+                                                .foregroundColor(item.isConflict ? .red : .orange)
+                                            Text(item.networkA)
+                                                .font(.system(.subheadline, design: .monospaced))
+                                            Text("↔")
+                                                .foregroundColor(.secondary)
+                                            Text(item.networkB)
+                                                .font(.system(.subheadline, design: .monospaced))
+                                            Spacer()
+                                            Text(LocalizedStringKey(item.relation.rawValue))
+                                                .font(.caption)
+                                                .fontWeight(.semibold)
+                                                .foregroundColor(item.isConflict ? .red : .orange)
+                                        }
+                                        .padding(.vertical, 6)
+                                        Divider()
+                                    }
+                                }
+                                .padding()
+                                .background(Color(NSColor.controlBackgroundColor))
+                                .cornerRadius(8)
+                            }
+                        }
+                    }
+                    .padding(8)
+                }
+                
+                // Section 4: DNS & Reverse DNS Lookup
                 GroupBox("DNS & Reverse DNS Lookup") {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Resolve domain names to IP addresses, or IP addresses to reverse hostnames (PTR).")

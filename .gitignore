@@ -22,3 +22,10 @@ Icon
 *~
 SubnetCalc 1.0.1.app/
 SubnetCalc 1.0.1.dmg
+
+# Release artifacts
+SubnetCalc-*.dmg
+SubnetCalc-*.app.zip
+SubnetCalc*.zip
+SubnetCalc*.dmg
+SubnetCalc*.app/

@@ -26,6 +26,8 @@ class SubnettingViewModel: ObservableObject {
     @Published var vlsmRequirements: [VLSMRequirementItem] = []
     @Published var results: [SubnetAllocation] = []
     @Published var errorMessage: String?
+    @Published var parentNetwork: IPv4Address?
+    @Published var parentPrefixLength: Int?
     
     func calculate() {
         errorMessage = nil
@@ -36,6 +38,9 @@ class SubnettingViewModel: ObservableObject {
             }
             let ipStr = String(components[0])
             let ip = try IPv4Address(string: ipStr)
+            let parentInfo = try IPv4Calculator.calculate(ip: ip, prefixLength: prefix)
+            parentNetwork = parentInfo.networkAddress
+            parentPrefixLength = prefix
             
             if mode == .equal {
                 guard let num = Int(numberOfSubnets), num > 0 else {
@@ -76,6 +81,8 @@ class SubnettingViewModel: ObservableObject {
         vlsmRequirements = []
         results = []
         errorMessage = nil
+        parentNetwork = nil
+        parentPrefixLength = nil
     }
     
     func resultsAsText() -> String {

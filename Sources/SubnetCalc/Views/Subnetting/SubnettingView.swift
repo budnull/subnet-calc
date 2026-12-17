@@ -47,6 +47,14 @@ struct SubnettingView: View {
             }
             
             if !viewModel.results.isEmpty {
+                if let parentNetwork = viewModel.parentNetwork,
+                   let parentPrefixLength = viewModel.parentPrefixLength {
+                    SubnetAllocationMapView(
+                        allocations: viewModel.results,
+                        parentNetwork: parentNetwork,
+                        parentPrefixLength: parentPrefixLength
+                    )
+                }
                 ResultTable(allocations: viewModel.results)
             }
             
