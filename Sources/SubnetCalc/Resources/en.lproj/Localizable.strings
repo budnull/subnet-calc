@@ -18,6 +18,7 @@
 "Usable Hosts" = "Usable Hosts";
 "Address Class" = "Address Class";
 "Address Type" = "Address Type";
+"Address Classification" = "Address Classification";
 "Network Prefix" = "Network Prefix";
 "First Address" = "First Address";
 "Last Address" = "Last Address";
