@@ -1,152 +1,182 @@
 import AppKit
 
+// SubnetCalc app icon — "Subnet Slices"
+// A segmented ring representing subnet/VLSM allocation: one slice is active,
+// the others are muted. Designed to stay readable down to 16x16.
+
+let canvas: CGFloat = 1024
+
+func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> NSColor {
+    NSColor(
+        red: CGFloat((hex >> 16) & 0xFF) / 255.0,
+        green: CGFloat((hex >> 8) & 0xFF) / 255.0,
+        blue: CGFloat(hex & 0xFF) / 255.0,
+        alpha: alpha
+    )
+}
+
+let navyTop = color(0x1B5AA0)
+let navyBottom = color(0x07182E)
+let accent = color(0x4CC9F0)
+let accentLight = color(0x8DEEFF)
+let accentDeep = color(0x149FD4)
+let muted1 = color(0x2D5A8C)
+let muted2 = color(0x244A77)
+let muted3 = color(0x1B3A5E)
+
+func drawSquircleBackground(in ctx: CGContext, rect: NSRect) {
+    let radius: CGFloat = 185
+    let path = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+
+    // Drop shadow
+    ctx.saveGState()
+    ctx.setShadow(offset: CGSize(width: 0, height: -22), blur: 38,
+                  color: NSColor.black.withAlphaComponent(0.35).cgColor)
+    ctx.addPath(path)
+    ctx.setFillColor(NSColor.black.cgColor)
+    ctx.fillPath()
+    ctx.restoreGState()
+
+    ctx.saveGState()
+    ctx.addPath(path)
+    ctx.clip()
+
+    // Deep navy gradient body
+    NSGradient(starting: navyBottom, ending: navyTop)!.draw(in: rect, angle: 90)
+
+    // Soft glow behind the glyph
+    let glow = NSGradient(colors: [accent.withAlphaComponent(0.18), accent.withAlphaComponent(0.0)])!
+    glow.draw(in: NSRect(x: rect.midX - 340, y: rect.midY - 340, width: 680, height: 680),
+              relativeCenterPosition: .zero)
+
+    // Subtle top sheen
+    let sheen = NSGradient(colors: [NSColor.white.withAlphaComponent(0.15),
+                                    NSColor.white.withAlphaComponent(0.0)])!
+    sheen.draw(in: NSRect(x: rect.minX, y: rect.midY, width: rect.width, height: rect.height / 2),
+               angle: -90)
+
+    // Inner border
+    ctx.addPath(path)
+    ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.10).cgColor)
+    ctx.setLineWidth(3)
+    ctx.strokePath()
+    ctx.restoreGState()
+}
+
 func renderIcon(size: CGFloat) -> NSImage {
     let img = NSImage(size: NSSize(width: size, height: size))
     img.lockFocus()
-    
-    let ctx = NSGraphicsContext.current!.cgContext
-    let scale = size / 1024.0
-    
-    // Squircle background path (Apple Big Sur+ standard style: inset ~10% for icon shadow margin)
-    let margin = 100.0 * scale
-    let iconRect = NSRect(x: margin, y: margin, width: size - 2 * margin, height: size - 2 * margin)
-    let cornerRadius = 185.0 * scale
-    let bgPath = NSBezierPath(roundedRect: iconRect, xRadius: cornerRadius, yRadius: cornerRadius)
-    
-    // Shadow under the squircle
-    ctx.saveGState()
-    let shadow = NSShadow()
-    shadow.shadowColor = NSColor.black.withAlphaComponent(0.35)
-    shadow.shadowOffset = NSSize(width: 0, height: -20.0 * scale)
-    shadow.shadowBlurRadius = 35.0 * scale
-    shadow.set()
-    NSColor.black.setFill()
-    bgPath.fill()
-    ctx.restoreGState()
-    
-    // Background gradient (Rich Deep Blue -> Indigo)
-    ctx.saveGState()
-    bgPath.addClip()
-    
-    let colorTop = NSColor(red: 0.12, green: 0.28, blue: 0.65, alpha: 1.0)
-    let colorBottom = NSColor(red: 0.05, green: 0.10, blue: 0.28, alpha: 1.0)
-    let bgGradient = NSGradient(starting: colorBottom, ending: colorTop)!
-    bgGradient.draw(in: iconRect, angle: 90)
-    
-    // Subtle inner glow / grid overlay
-    ctx.setStrokeColor(NSColor(red: 0.3, green: 0.6, blue: 1.0, alpha: 0.15).cgColor)
-    ctx.setLineWidth(2.0 * scale)
-    let gridStep = 80.0 * scale
-    var x = iconRect.minX
-    while x <= iconRect.maxX {
-        ctx.move(to: CGPoint(x: x, y: iconRect.minY))
-        ctx.addLine(to: CGPoint(x: x, y: iconRect.maxY))
-        x += gridStep
+    guard let ctx = NSGraphicsContext.current?.cgContext else { fatalError("No graphics context") }
+    ctx.setAllowsAntialiasing(true)
+    ctx.setShouldAntialias(true)
+
+    let scale = size / canvas
+    ctx.scaleBy(x: scale, y: scale)
+
+    let margin: CGFloat = 100
+    let rect = NSRect(x: margin, y: margin, width: canvas - margin * 2, height: canvas - margin * 2)
+    drawSquircleBackground(in: ctx, rect: rect)
+
+    let center = CGPoint(x: rect.midX, y: rect.midY)
+
+    if size <= 64 {
+        // Simplified glyph for small sizes: solid pie with one highlighted slice.
+        // Thin gaps and the center hub turn into noise below 64 px.
+        let radius: CGFloat = 258
+        let circleRect = NSRect(x: center.x - radius, y: center.y - radius,
+                                width: radius * 2, height: radius * 2)
+        let circle = CGPath(ellipseIn: circleRect, transform: nil)
+
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: -8), blur: 20,
+                      color: NSColor.black.withAlphaComponent(0.30).cgColor)
+        ctx.addPath(circle)
+        ctx.setFillColor(muted2.cgColor)
+        ctx.fillPath()
+        ctx.restoreGState()
+
+        ctx.saveGState()
+        ctx.addPath(circle)
+        ctx.clip()
+        NSGradient(starting: muted3, ending: muted1)!.draw(in: circleRect, angle: 90)
+
+        let start = CGFloat.pi / 2
+        let sweep = 0.40 * 2 * .pi
+        let wedge = CGMutablePath()
+        wedge.move(to: center)
+        wedge.addArc(center: center, radius: radius, startAngle: start,
+                     endAngle: start + sweep, clockwise: false)
+        wedge.closeSubpath()
+
+        ctx.addPath(wedge)
+        ctx.clip()
+        NSGradient(starting: accentDeep, ending: accentLight)!.draw(in: circleRect, angle: -70)
+        ctx.restoreGState()
+
+        ctx.addPath(circle)
+        ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.16).cgColor)
+        ctx.setLineWidth(4)
+        ctx.strokePath()
+    } else {
+        let outer: CGFloat = 252
+        let inner: CGFloat = 118
+        let gap: CGFloat = 0.078 // radians between slices
+        let shares: [CGFloat] = [0.40, 0.30, 0.20, 0.10]
+        let fills = [accent, muted1, muted2, muted3]
+        var start = CGFloat.pi / 2
+
+        for (index, share) in shares.enumerated() {
+            let sweep = share * 2 * .pi
+            let a0 = start + gap / 2
+            let a1 = start + sweep - gap / 2
+            start += sweep
+
+            let slice = CGMutablePath()
+            slice.addArc(center: center, radius: outer, startAngle: a0, endAngle: a1, clockwise: false)
+            slice.addArc(center: center, radius: inner, startAngle: a1, endAngle: a0, clockwise: true)
+            slice.closeSubpath()
+
+            ctx.saveGState()
+            if index == 0 {
+                ctx.setShadow(offset: .zero, blur: 30, color: accent.withAlphaComponent(0.65).cgColor)
+            }
+            ctx.addPath(slice)
+            ctx.clip()
+
+            let top = index == 0 ? accentLight : fills[index].blended(withFraction: 0.16, of: .white)!
+            let bottom = index == 0 ? accentDeep : fills[index]
+            NSGradient(starting: bottom, ending: top)!.draw(
+                in: NSRect(x: center.x - outer, y: center.y - outer, width: outer * 2, height: outer * 2),
+                angle: -70
+            )
+
+            ctx.addPath(slice)
+            ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.18).cgColor)
+            ctx.setLineWidth(3)
+            ctx.strokePath()
+            ctx.restoreGState()
+        }
+
+        // Center hub
+        let hubRect = NSRect(x: center.x - 54, y: center.y - 54, width: 108, height: 108)
+        let hub = CGPath(ellipseIn: hubRect, transform: nil)
+
+        ctx.saveGState()
+        ctx.setShadow(offset: .zero, blur: 18, color: NSColor.black.withAlphaComponent(0.35).cgColor)
+        ctx.addPath(hub)
+        ctx.setFillColor(color(0x0B2442).cgColor)
+        ctx.fillPath()
+        ctx.restoreGState()
+
+        ctx.addPath(hub)
+        ctx.setStrokeColor(accent.withAlphaComponent(0.55).cgColor)
+        ctx.setLineWidth(4)
+        ctx.strokePath()
+
+        ctx.setFillColor(accent.cgColor)
+        ctx.fillEllipse(in: NSRect(x: center.x - 13, y: center.y - 13, width: 26, height: 26))
     }
-    var y = iconRect.minY
-    while y <= iconRect.maxY {
-        ctx.move(to: CGPoint(x: iconRect.minX, y: y))
-        ctx.addLine(to: CGPoint(x: iconRect.maxX, y: y))
-        y += gridStep
-    }
-    ctx.strokePath()
-    
-    // Center network tree / subnet diagram
-    // Center node (Router / Switch / Gateway)
-    let centerX = size / 2.0
-    let topNodeY = size * 0.68
-    let midNodeY = size * 0.48
-    let botNodeY = size * 0.28
-    
-    // Subnet branches (nodes)
-    let leftSubnetX = centerX - 190.0 * scale
-    let rightSubnetX = centerX + 190.0 * scale
-    
-    // Connection lines
-    ctx.setLineWidth(14.0 * scale)
-    ctx.setLineCap(.round)
-    ctx.setStrokeColor(NSColor(red: 0.35, green: 0.75, blue: 1.0, alpha: 0.85).cgColor)
-    
-    // Trunk from Top to Mid
-    ctx.move(to: CGPoint(x: centerX, y: topNodeY))
-    ctx.addLine(to: CGPoint(x: centerX, y: midNodeY))
-    
-    // Branch to Left Subnet
-    ctx.move(to: CGPoint(x: centerX, y: midNodeY))
-    ctx.addLine(to: CGPoint(x: leftSubnetX, y: botNodeY))
-    
-    // Branch to Right Subnet
-    ctx.move(to: CGPoint(x: centerX, y: midNodeY))
-    ctx.addLine(to: CGPoint(x: rightSubnetX, y: botNodeY))
-    ctx.strokePath()
-    
-    // Draw Nodes (glowing circles)
-    func drawNode(center: CGPoint, radius: CGFloat, fillColor: NSColor, ringColor: NSColor) {
-        let nodeRect = NSRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
-        
-        // Outer glow ring
-        let ringPath = NSBezierPath(ovalIn: nodeRect.insetBy(dx: -8.0 * scale, dy: -8.0 * scale))
-        ringColor.withAlphaComponent(0.3).setFill()
-        ringPath.fill()
-        
-        // Inner circle
-        let circlePath = NSBezierPath(ovalIn: nodeRect)
-        fillColor.setFill()
-        circlePath.fill()
-        
-        // Stroke
-        ringColor.setStroke()
-        circlePath.lineWidth = 4.0 * scale
-        circlePath.stroke()
-    }
-    
-    // Draw top root node (Gateway / /16)
-    drawNode(center: CGPoint(x: centerX, y: topNodeY),
-             radius: 38.0 * scale,
-             fillColor: NSColor(red: 0.95, green: 0.98, blue: 1.0, alpha: 1.0),
-             ringColor: NSColor(red: 0.3, green: 0.85, blue: 1.0, alpha: 1.0))
-    
-    // Draw mid branch node (Router / /24)
-    drawNode(center: CGPoint(x: centerX, y: midNodeY),
-             radius: 28.0 * scale,
-             fillColor: NSColor(red: 0.2, green: 0.7, blue: 1.0, alpha: 1.0),
-             ringColor: NSColor(red: 0.5, green: 0.9, blue: 1.0, alpha: 1.0))
-    
-    // Draw left subnet node
-    drawNode(center: CGPoint(x: leftSubnetX, y: botNodeY),
-             radius: 32.0 * scale,
-             fillColor: NSColor(red: 0.2, green: 0.88, blue: 0.65, alpha: 1.0),
-             ringColor: NSColor(red: 0.5, green: 1.0, blue: 0.8, alpha: 1.0))
-    
-    // Draw right subnet node
-    drawNode(center: CGPoint(x: rightSubnetX, y: botNodeY),
-             radius: 32.0 * scale,
-             fillColor: NSColor(red: 1.0, green: 0.65, blue: 0.2, alpha: 1.0),
-             ringColor: NSColor(red: 1.0, green: 0.85, blue: 0.4, alpha: 1.0))
-    
-    // Badge at top right of icon with "/24" or CIDR slash symbol
-    let badgeText = "/24" as NSString
-    let font = NSFont.systemFont(ofSize: 46.0 * scale, weight: .heavy)
-    let textAttrs: [NSAttributedString.Key: Any] = [
-        .font: font,
-        .foregroundColor: NSColor(red: 0.1, green: 0.2, blue: 0.4, alpha: 1.0)
-    ]
-    let textSize = badgeText.size(withAttributes: textAttrs)
-    let badgeRect = NSRect(x: centerX + 110.0 * scale, y: topNodeY + 25.0 * scale, width: textSize.width + 30.0 * scale, height: textSize.height + 14.0 * scale)
-    let badgePath = NSBezierPath(roundedRect: badgeRect, xRadius: 14.0 * scale, yRadius: 14.0 * scale)
-    NSColor(red: 0.85, green: 0.95, blue: 1.0, alpha: 0.95).setFill()
-    badgePath.fill()
-    badgeText.draw(at: NSPoint(x: badgeRect.minX + 15.0 * scale, y: badgeRect.minY + 7.0 * scale), withAttributes: textAttrs)
-    
-    // Highlight reflection line on top edge of squircle
-    let highlightPath = NSBezierPath()
-    highlightPath.move(to: CGPoint(x: iconRect.minX + cornerRadius, y: iconRect.maxY - 2.0 * scale))
-    highlightPath.line(to: CGPoint(x: iconRect.maxX - cornerRadius, y: iconRect.maxY - 2.0 * scale))
-    highlightPath.lineWidth = 3.0 * scale
-    NSColor.white.withAlphaComponent(0.25).setStroke()
-    highlightPath.stroke()
-    
-    ctx.restoreGState()
+
     img.unlockFocus()
     return img
 }
@@ -167,13 +197,12 @@ let sizes: [(String, CGFloat)] = [
 let iconsetDir = "AppIcon.iconset"
 try? FileManager.default.createDirectory(atPath: iconsetDir, withIntermediateDirectories: true)
 
-for (filename, s) in sizes {
-    let img = renderIcon(size: s)
-    if let tiff = img.tiffRepresentation,
-       let rep = NSBitmapImageRep(data: tiff),
-       let png = rep.representation(using: .png, properties: [:]) {
-        let path = "\(iconsetDir)/\(filename)"
-        try? png.write(to: URL(fileURLWithPath: path))
-    }
+for (filename, size) in sizes {
+    let img = renderIcon(size: size)
+    guard let tiff = img.tiffRepresentation,
+          let rep = NSBitmapImageRep(data: tiff),
+          let png = rep.representation(using: .png, properties: [:]) else { continue }
+    try? png.write(to: URL(fileURLWithPath: "\(iconsetDir)/\(filename)"))
 }
+
 print("Iconset created successfully!")

@@ -29,3 +29,6 @@ SubnetCalc-*.app.zip
 SubnetCalc*.zip
 SubnetCalc*.dmg
 SubnetCalc*.app/
+
+# Design mockups (local previews)
+mockups/
